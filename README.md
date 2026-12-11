@@ -1,5 +1,7 @@
 # 🧠 Brain Tumor MRI Analyzer
 
+![Banner](banner.jpg)
+
 سامانه هوشمند تحلیل تصویر MRI مغز | نسخه نمایشی تحت وب
 
 ![Demo](https://img.shields.io/badge/Demo-Live-brightgreen)
@@ -28,6 +30,3 @@
 
 ## هشتگ‌ها
 #MachineLearning #DataMining #MedicalAI #BrainTumor #MRI #ComputerVision #Python #GitHubPages #HealthcareAI #DeepLearning
-
----
-ساخته شده برای ارائه و نمایش پروژه درسی

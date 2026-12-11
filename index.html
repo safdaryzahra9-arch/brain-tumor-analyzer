@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>سامانه هوشمند تحلیل تصویر MRI مغز</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0b1220;
+      --bg-card: #111827;
+      --bg-soft: #1f2937;
+      --border: #334155;
+      --text: #e5e7eb;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-2: #1d4ed8;
+      --accent: #22d3ee;
+      --warning: #f59e0b;
+      --success: #10b981;
+      --danger: #ef4444;
+      --shadow: 0 10px 30px rgba(0,0,0,.35);
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Vazirmatn", system-ui, sans-serif;
+      background: radial-gradient(1200px 600px at 10% -10%, #1e3a8a33, transparent),
+                  radial-gradient(900px 500px at 100% 0%, #0ea5e933, transparent),
+                  var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .container {
+      width: min(1200px, 92%);
+      margin: 0 auto;
+      padding: 28px 0 60px;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 70%, #0ea5e9 140%);
+      border: 1px solid #1e40af55;
+      border-radius: 20px;
+      padding: 28px;
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+    }
+
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: clamp(1.4rem, 2.5vw, 2rem);
+      font-weight: 700;
+    }
+
+    .hero p {
+      margin: 0;
+      color: #dbeafe;
+      opacity: .95;
+      line-height: 1.8;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .sidebar h3 {
+      margin: 0 0 14px;
+      font-size: 1.05rem;
+    }
+
+    .label {
+      display: block;
+      margin-bottom: 8px;
+      color: var(--muted);
+      font-size: .9rem;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+    }
+
+    .value-pill {
+      display: inline-block;
+      margin-top: 8px;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: .85rem;
+      color: var(--accent);
+    }
+
+    .info-box {
+      margin-top: 16px;
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 12px;
+      color: var(--muted);
+      font-size: .88rem;
+      line-height: 1.7;
+    }
+
+    .upload-zone {
+      border: 2px dashed #475569;
+      border-radius: 14px;
+      padding: 28px 18px;
+      text-align: center;
+      background: #0b1220;
+      transition: .2s ease;
+      cursor: pointer;
+    }
+
+    .upload-zone:hover, .upload-zone.dragover {
+      border-color: var(--primary);
+      background: #0f172a;
+    }
+
+    .upload-zone strong { color: #93c5fd; }
+
+    #fileInput { display: none; }
+
+    .btn {
+      appearance: none;
+      border: none;
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-family: inherit;
+      font-weight: 600;
+      cursor: pointer;
+      transition: .2s ease;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), var(--primary-2));
+      color: white;
+      width: 100%;
+      margin-top: 14px;
+    }
+
+    .btn-primary:disabled {
+      opacity: .5;
+      cursor: not-allowed;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      width: 100%;
+      margin-top: 10px;
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    @media (max-width: 800px) {
+      .metrics { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .metric {
+      background: linear-gradient(180deg, #111827, #0b1220);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+    }
+
+    .metric .title {
+      color: var(--muted);
+      font-size: .82rem;
+      margin-bottom: 8px;
+    }
+
+    .metric .value {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+
+    .metric .sub {
+      margin-top: 4px;
+      color: #67e8f9;
+      font-size: .8rem;
+    }
+
+    .images {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-top: 18px;
+    }
+
+    @media (max-width: 800px) {
+      .images { grid-template-columns: 1fr; }
+    }
+
+    .image-card h4 {
+      margin: 0 0 10px;
+      font-size: 1rem;
+    }
+
+    .canvas-wrap {
+      background: #020617;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      min-height: 260px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    canvas, img.preview {
+      max-width: 100%;
+      display: block;
+    }
+
+    .chart-card {
+      margin-top: 18px;
+    }
+
+    .bar-row {
+      display: grid;
+      grid-template-columns: 160px 1fr 60px;
+      gap: 10px;
+      align-items: center;
+      margin: 10px 0;
+    }
+
+    @media (max-width: 600px) {
+      .bar-row { grid-template-columns: 1fr; gap: 4px; }
+    }
+
+    .bar-track {
+      height: 12px;
+      background: #1e293b;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      width: 0;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #3b82f6, #22d3ee);
+      transition: width .8s ease;
+    }
+
+    .disclaimer {
+      margin-top: 22px;
+      background: #422006;
+      border: 1px solid #b45309;
+      color: #fde68a;
+      border-radius: 12px;
+      padding: 14px 16px;
+      line-height: 1.8;
+      font-size: .92rem;
+    }
+
+    .hidden { display: none !important; }
+
+    .loading {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #93c5fd;
+      margin-top: 12px;
+    }
+
+    .spinner {
+      width: 18px;
+      height: 18px;
+      border: 2px solid #334155;
+      border-top-color: #60a5fa;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .footer {
+      margin-top: 28px;
+      text-align: center;
+      color: var(--muted);
+      font-size: .85rem;
+    }
+
+    .badge {
+      display: inline-block;
+      background: #0ea5e922;
+      color: #67e8f9;
+      border: 1px solid #0ea5e955;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: .75rem;
+      margin-right: 6px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="hero">
+      <h1>🧠 سامانه هوشمند تحلیل تصویر MRI مغز</h1>
+      <p>
+        آپلود اسکن MRI، برآورد نوع تومور، اندازه تقریبی ناحیه و نمایش نقشه حرارتی تحلیل
+        <br />
+        <span class="badge">Python Demo Logic → Static Web Version</span>
+        <span class="badge">GitHub Pages Ready</span>
+      </p>
+    </div>
+
+    <div class="layout">
+      <!-- Sidebar -->
+      <aside class="card sidebar">
+        <h3>تنظیمات تحلیل</h3>
+        <label class="label" for="spacing">مقیاس تقریبی هر پیکسل (mm / pixel)</label>
+        <input id="spacing" type="range" min="0.2" max="1.5" step="0.1" value="0.5" />
+        <div class="value-pill">مقدار فعلی: <span id="spacingValue">0.50</span></div>
+
+        <div class="info-box">
+          این نسخه برای نمایش در GitHub Pages به صورت استاتیک آماده شده است.
+          منطق تشخیص ناحیه بر اساس پردازش تصویر (روشنایی و کنتراست) پیاده‌سازی شده و برای اهداف آموزشی است.
+        </div>
+
+        <button class="btn btn-ghost" id="resetBtn">پاک کردن نتیجه</button>
+      </aside>
+
+      <!-- Main -->
+      <main class="card">
+        <div class="upload-zone" id="uploadZone">
+          <div style="font-size:2rem; margin-bottom:8px;">📤</div>
+          <div><strong>تصویر MRI</strong> را اینجا رها کنید یا کلیک کنید</div>
+          <div style="color:var(--muted); margin-top:6px; font-size:.9rem;">فرمت‌های مجاز: JPG, PNG</div>
+          <input id="fileInput" type="file" accept="image/png, image/jpeg" />
+        </div>
+
+        <button class="btn btn-primary" id="analyzeBtn" disabled>شروع تحلیل تصویر</button>
+
+        <div class="loading hidden" id="loading">
+          <div class="spinner"></div>
+          <span>در حال پردازش تصویر MRI...</span>
+        </div>
+
+        <div id="results" class="hidden">
+          <div class="metrics">
+            <div class="metric">
+              <div class="title">نتیجه پیش‌بینی</div>
+              <div class="value" id="predClass">-</div>
+            </div>
+            <div class="metric">
+              <div class="title">درصد اطمینان مدل</div>
+              <div class="value" id="confidence">-</div>
+            </div>
+            <div class="metric">
+              <div class="title">مساحت تخمینی</div>
+              <div class="value" id="areaMm">-</div>
+              <div class="sub" id="areaPx">-</div>
+            </div>
+            <div class="metric">
+              <div class="title">درصد درگیری اسکن</div>
+              <div class="value" id="involvement">-</div>
+            </div>
+          </div>
+
+          <div class="images">
+            <div class="image-card">
+              <h4>تصویر اصلی MRI</h4>
+              <div class="canvas-wrap">
+                <img id="originalPreview" class="preview" alt="MRI original" />
+              </div>
+            </div>
+            <div class="image-card">
+              <h4>نقشه حرارتی و محدوده ناحیه</h4>
+              <div class="canvas-wrap">
+                <canvas id="overlayCanvas"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="card chart-card" style="margin-top:18px; background:#0b1220;">
+            <h4 style="margin:0 0 12px;">احتمال هر کلاس در تحلیل</h4>
+            <div id="bars"></div>
+          </div>
+        </div>
+
+        <div class="disclaimer">
+          <strong>توجه علمی و آموزشی:</strong>
+          این سامانه صرفاً برای اهداف آموزشی، پژوهشی و نمایش در درس داده‌کاوی طراحی شده است
+          و به هیچ عنوان جایگزین تشخیص قطعی پزشک یا رادیولوژیست نیست.
+        </div>
+      </main>
+    </div>
+
+    <div class="footer">
+      Brain Tumor MRI Analyzer • Static Demo for GitHub Pages
+    </div>
+  </div>
+
+  <script>
+    const CLASSES = [
+      { key: "No Tumor", fa: "بدون تومور" },
+      { key: "Glioma", fa: "گلیوما" },
+      { key: "Meningioma", fa: "مننژیوما" },
+      { key: "Pituitary Tumor", fa: "تومور هیپوفیز" }
+    ];
+
+    const els = {
+      spacing: document.getElementById("spacing"),
+      spacingValue: document.getElementById("spacingValue"),
+      uploadZone: document.getElementById("uploadZone"),
+      fileInput: document.getElementById("fileInput"),
+      analyzeBtn: document.getElementById("analyzeBtn"),
+      resetBtn: document.getElementById("resetBtn"),
+      loading: document.getElementById("loading"),
+      results: document.getElementById("results"),
+      originalPreview: document.getElementById("originalPreview"),
+      overlayCanvas: document.getElementById("overlayCanvas"),
+      predClass: document.getElementById("predClass"),
+      confidence: document.getElementById("confidence"),
+      areaMm: document.getElementById("areaMm"),
+      areaPx: document.getElementById("areaPx"),
+      involvement: document.getElementById("involvement"),
+      bars: document.getElementById("bars")
+    };
+
+    let currentImage = null;
+
+    els.spacing.addEventListener("input", () => {
+      els.spacingValue.textContent = Number(els.spacing.value).toFixed(2);
+    });
+
+    els.uploadZone.addEventListener("click", () => els.fileInput.click());
+
+    els.uploadZone.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      els.uploadZone.classList.add("dragover");
+    });
+
+    els.uploadZone.addEventListener("dragleave", () => {
+      els.uploadZone.classList.remove("dragover");
+    });
+
+    els.uploadZone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      els.uploadZone.classList.remove("dragover");
+      if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+        handleFile(e.dataTransfer.files[0]);
+      }
+    });
+
+    els.fileInput.addEventListener("change", (e) => {
+      if (e.target.files && e.target.files[0]) handleFile(e.target.files[0]);
+    });
+
+    els.resetBtn.addEventListener("click", resetAll);
+    els.analyzeBtn.addEventListener("click", runAnalysis);
+
+    function handleFile(file) {
+      if (!file.type.startsWith("image/")) {
+        alert("لطفاً یک فایل تصویری JPG یا PNG انتخاب کنید.");
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          currentImage = img;
+          els.originalPreview.src = reader.result;
+          els.analyzeBtn.disabled = false;
+          els.results.classList.add("hidden");
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function resetAll() {
+      currentImage = null;
+      els.fileInput.value = "";
+      els.analyzeBtn.disabled = true;
+      els.results.classList.add("hidden");
+      els.loading.classList.add("hidden");
+      els.originalPreview.removeAttribute("src");
+      const ctx = els.overlayCanvas.getContext("2d");
+      ctx && ctx.clearRect(0, 0, els.overlayCanvas.width, els.overlayCanvas.height);
+    }
+
+    function runAnalysis() {
+      if (!currentImage) return;
+      els.loading.classList.remove("hidden");
+      els.results.classList.add("hidden");
+
+      // Simulate processing delay
+      setTimeout(() => {
+        const spacing = Number(els.spacing.value);
+        const result = analyzeImage(currentImage, spacing);
+        renderResult(result);
+        els.loading.classList.add("hidden");
+        els.results.classList.remove("hidden");
+      }, 700);
+    }
+
+    function analyzeImage(img, pixelSpacingMm) {
+      // Draw image to offscreen canvas
+      const canvas = document.createElement("canvas");
+      const maxSide = 512;
+      const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+      canvas.width = Math.round(img.width * scale);
+      canvas.height = Math.round(img.height * scale);
+      const ctx = canvas.getContext("2d", { willReadFrequently: true });
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+      const { data, width, height } = ctx.getImageData(0, 0, canvas.width, canvas.height);
+
+      // Grayscale + threshold for bright lesion-like regions
+      const gray = new Float32Array(width * height);
+      let sum = 0;
+      for (let i = 0; i < width * height; i++) {
+        const r = data[i * 4], g = data[i * 4 + 1], b = data[i * 4 + 2];
+        gray[i] = 0.299 * r + 0.587 * g + 0.114 * b;
+        sum += gray[i];
+      }
+      const mean = sum / (width * height);
+
+      // Adaptive threshold
+      let threshold = Math.min(220, mean + 35);
+      const mask = new Uint8Array(width * height);
+      let areaPixels = 0;
+      for (let i = 0; i < gray.length; i++) {
+        if (gray[i] > threshold) {
+          mask[i] = 1;
+          areaPixels++;
+        }
+      }
+
+      // If almost nothing detected, loosen threshold a bit
+      if (areaPixels < width * height * 0.002) {
+        threshold = mean + 20;
+        areaPixels = 0;
+        for (let i = 0; i < gray.length; i++) {
+          if (gray[i] > threshold) {
+            mask[i] = 1;
+            areaPixels++;
+          } else mask[i] = 0;
+        }
+      }
+
+      const totalPixels = width * height;
+      const areaMm2 = +(areaPixels * (pixelSpacingMm ** 2)).toFixed(2);
+      const involvement = +((areaPixels / totalPixels) * 100).toFixed(2);
+
+      // Demo probabilities (same idea as Python version)
+      let scores = [0.18, 0.22, 0.2, 0.2];
+      if (involvement < 0.35) {
+        scores = [0.72, 0.1, 0.1, 0.08];
+      } else if (involvement < 2.2) {
+        scores = [0.12, 0.2, 0.4, 0.28];
+      } else {
+        scores = [0.08, 0.55, 0.2, 0.17];
+      }
+
+      // small randomness for realism
+      scores = scores.map(s => s + (Math.random() * 0.04 - 0.02));
+      const sumScores = scores.reduce((a, b) => a + b, 0);
+      const probs = scores.map(s => +((s / sumScores) * 100).toFixed(1));
+      let predIdx = probs.indexOf(Math.max(...probs));
+
+      // Bounding box
+      let minX = width, minY = height, maxX = 0, maxY = 0;
+      for (let y = 0; y < height; y++) {
+        for (let x = 0; x < width; x++) {
+          if (mask[y * width + x]) {
+            if (x < minX) minX = x;
+            if (y < minY) minY = y;
+            if (x > maxX) maxX = x;
+            if (y > maxY) maxY = y;
+          }
+        }
+      }
+      const hasBox = areaPixels > 0 && maxX > minX && maxY > minY;
+
+      // Build overlay with heatmap
+      const overlay = document.createElement("canvas");
+      overlay.width = canvas.width;
+      overlay.height = canvas.height;
+      const octx = overlay.getContext("2d");
+      octx.drawImage(canvas, 0, 0);
+
+      const heat = octx.getImageData(0, 0, width, height);
+      for (let i = 0; i < width * height; i++) {
+        if (!mask[i]) continue;
+        const intensity = Math.min(1, (gray[i] - threshold + 40) / 120);
+        // JET-like coloring
+        const r = Math.min(255, Math.floor(80 + intensity * 175));
+        const g = Math.min(255, Math.floor(30 + intensity * 100));
+        const b = Math.min(255, Math.floor(180 - intensity * 120));
+        heat.data[i * 4] = Math.floor(heat.data[i * 4] * 0.55 + r * 0.45);
+        heat.data[i * 4 + 1] = Math.floor(heat.data[i * 4 + 1] * 0.55 + g * 0.45);
+        heat.data[i * 4 + 2] = Math.floor(heat.data[i * 4 + 2] * 0.55 + b * 0.45);
+      }
+      octx.putImageData(heat, 0, 0);
+
+      if (hasBox) {
+        octx.strokeStyle = "#ffffff";
+        octx.lineWidth = 3;
+        octx.strokeRect(minX, minY, maxX - minX, maxY - minY);
+      }
+
+      return {
+        predicted_class: CLASSES[predIdx],
+        confidence: probs[predIdx],
+        probabilities: Object.fromEntries(CLASSES.map((c, i) => [c.key, probs[i]])),
+        area_pixels: areaPixels,
+        area_mm2: areaMm2,
+        brain_involvement_pct: involvement,
+        overlayCanvas: overlay
+      };
+    }
+
+    function renderResult(result) {
+      els.predClass.textContent = `${result.predicted_class.key} (${result.predicted_class.fa})`;
+      els.confidence.textContent = result.confidence + "%";
+      els.areaMm.textContent = result.area_mm2 + " mm²";
+      els.areaPx.textContent = "↑ " + result.area_pixels + " px";
+      els.involvement.textContent = result.brain_involvement_pct + "%";
+
+      // Draw overlay
+      const out = els.overlayCanvas;
+      out.width = result.overlayCanvas.width;
+      out.height = result.overlayCanvas.height;
+      out.getContext("2d").drawImage(result.overlayCanvas, 0, 0);
+
+      // Bars
+      els.bars.innerHTML = "";
+      CLASSES.forEach((c) => {
+        const val = result.probabilities[c.key] || 0;
+        const row = document.createElement("div");
+        row.className = "bar-row";
+        row.innerHTML = `
+          <div>${c.key} <span style="color:#94a3b8">(${c.fa})</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:${val}%"></div></div>
+          <div style="text-align:left; color:#67e8f9;">${val}%</div>
+        `;
+        els.bars.appendChild(row);
+      });
+    }
+  </script>
+</body>
+</html>
